@@ -124,8 +124,11 @@ public class BlockFilterController : ControllerBase
          // under a shared container node.
          foreach (var parentId in _options.Value.AllowedBlockPlacementParentContentIds ?? [])
          {
-             var parentContent = _contentService.GetById(parentId);
-             if (parentContent is null)
+             // Umbraco-compat: IContentService.GetById(Guid) moved to IContentServiceBase<T> in Umbraco 18, so a
+             // build against 17 fails there with MissingMethodException. Resolving the int id through IIdKeyMap
+             // works the same on 17, 18 and 19 and avoids loading the parent node at all.
+             var parentIdAttempt = _idKeyMap.GetIdForKey(parentId, UmbracoObjectTypes.Document);
+             if (!parentIdAttempt.Success)
              {
                  _logger.LogWarning("Parent content with id {ParentId} not found", parentId);
                  continue;
@@ -134,9 +137,9 @@ public class BlockFilterController : ControllerBase
 #if NET11_0_OR_GREATER
              // Umbraco-compat: Umbraco 19 removed the overload without propertyAliases. Only name, key and
              // content type are needed here, so skip loading custom properties (empty array).
-             var children = _contentService.GetPagedChildren(parentContent.Id, 0, int.MaxValue, out _, propertyAliases: [], filter: null, ordering: null, loadTemplates: false);
+             var children = _contentService.GetPagedChildren(parentIdAttempt.Result, 0, int.MaxValue, out _, propertyAliases: [], filter: null, ordering: null, loadTemplates: false);
 #else
-             var children = _contentService.GetPagedChildren(parentContent.Id, 0, int.MaxValue, out _);
+             var children = _contentService.GetPagedChildren(parentIdAttempt.Result, 0, int.MaxValue, out _);
 #endif
              foreach (var child in children)
                  AddIfAllowed(child);
