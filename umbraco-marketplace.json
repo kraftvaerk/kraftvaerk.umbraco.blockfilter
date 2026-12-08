@@ -26,7 +26,7 @@
     "Kraftvaerk.Umbraco.Headless.BlockPreview"
   ],
   "Screenshots": [
-    { "ImageUrl": "https://raw.githubusercontent.com/kraftvaerk/kraftvaerk.umbraco.blockfilter/main/Images/logo.png", "Caption": "Package logo" }
+    { "ImageUrl": "https://raw.githubusercontent.com/kraftvaerk/kraftvaerk.umbraco.blockfilter/main/src/Kraftvaerk.Umbraco.Blockfilter/Images/logo.png", "Caption": "Package logo" }
   ],
   "Tags": [
     "umbraco",

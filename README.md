@@ -1,24 +1,38 @@
 # Block Filter (by Kraftvaerk)
 
+[![NuGet](https://img.shields.io/nuget/vpre/Kraftvaerk.Umbraco.Blockfilter?label=NuGet)](https://www.nuget.org/packages/Kraftvaerk.Umbraco.Blockfilter)
+[![Umbraco Marketplace](https://img.shields.io/badge/Umbraco-Marketplace-3544B1)](https://marketplace.umbraco.com/package/kraftvaerk.umbraco.blockfilter)
+
 By default, Umbraco's Block Catalogue shows every configured block to every editor, every time. Block Filter gives you control over that.
 
-It replaces the Block Catalogue Modal with one it controls, and fires a `RemodelBlockCatalogueNotification` each time it opens. Register a handler for that notification and you can filter the available blocks based on anything you have access to at runtime: the current user's groups, the document type being edited, which property editor is open, or anything else.
+It replaces the Block Catalogue Modal with one it controls, and fires a `RemodelBlockCatalogueNotification` each time it opens. Register a handler for that notification and you can filter the available blocks based on anything you have access to at runtime: the current user's groups, the document type being edited, which property editor is open, or anything else. If you'd rather not write code, the optional built-in configurator lets you set up the rules in the backoffice.
 
-Supports Umbraco 16.0 or later. (including 18.0.0-rc1+)
+---
+
+## Compatibility
+
+| Umbraco      | .NET    | Block Filter      |
+|--------------|---------|-------------------|
+| 17 (LTS)     | .NET 10 | ✔ 1.7.0-rc.1      |
+| 18           | .NET 10 | ✔ 1.7.0-rc.1      |
+| 19 (RC)      | .NET 11 | ✔ 1.7.0-rc.1 (built against 19.0.0-rc4) |
+| 16           | .NET 9  | use 1.6.x         |
+
+One package covers all three: the `net10.0` build serves Umbraco 17 and 18, the `net11.0` build serves Umbraco 19. The package carries a prerelease suffix while Umbraco 19 is a release candidate.
 
 ---
 
 ## Installation
 
 ```bash
-dotnet add package Kraftvaerk.Umbraco.BlockFilter
+dotnet add package Kraftvaerk.Umbraco.Blockfilter --prerelease
 ```
 
 The backoffice UI ships as static web assets, so nothing is copied into your site. Earlier versions copied it into `wwwroot/App_Plugins/kraftvaerk.umbraco.blockfilter.frontend` during build. After upgrading you can delete that folder, and the `.gitignore` entry for it if you added one. The build already ignores it.
 
 ---
 
-## Usage
+## Quick start
 
 Register a handler in a composer and mutate `notification.Model.Blocks` however you need:
 
@@ -58,23 +72,22 @@ public class YourComposer : IComposer
 
 ---
 
-## Built-in configurator UI
+## Configuration
+
+All settings live under the `BlockFilter` section of `appsettings.json`. The package ships a JSON schema (`appsettings-schema.blockfilter.json`) that Umbraco picks up, so you get IntelliSense in your site's `appsettings.json`.
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `EnableSettingsTab` | `false` | Adds the **BlockFilter** tab to document types and applies the rules saved there. |
+| `StoragePath` | `"blockfilter"` | Folder, relative to the content root, where the rules are stored. |
+| `AllowedBlockPlacementParentContentIds` | none | GUIDs of parent nodes whose children are offered in a rule's "at" dropdown, next to the real root nodes. |
+| `AllowedDocumentTypeAliases` | none | If set, the "at" dropdown only lists nodes of these document types. |
+
+### Built-in configurator UI
 
 If you'd rather not write code for this, Block Filter includes an optional backoffice UI. Enable it and a **BlockFilter** tab appears on every document type workspace, letting editors configure filtering rules per Block List or Block Grid property without touching a `.cs` file.
 
-![Block Filter configurator UI](kraftvaerk.umbraco.blockfilter.Backend/Images/example.png)
-
-Three modes are available per property:
-
-- **None** - No filtering. All blocks are shown (default).
-- **Simple** - Check the blocks that should be available.
-- **Complex** - Define weighted allow/deny rules per block and user group. The rule with the highest weight wins.
-
-Configuration is stored as JSON under `blockfilter/{documentTypeAlias}.json` in your site root, keyed by alias rather than GUID so rules carry across environments without manual adjustment.
-
-### Enabling it
-
-Add to `appsettings.json`:
+![Block Filter configurator UI](https://raw.githubusercontent.com/kraftvaerk/kraftvaerk.umbraco.blockfilter/main/src/Kraftvaerk.Umbraco.Blockfilter/Images/example.png)
 
 ```json
 {
@@ -85,6 +98,14 @@ Add to `appsettings.json`:
 ```
 
 This registers the backoffice tab and a built-in notification handler that applies the saved rules on every modal open. Your own custom handlers still run alongside it - the two approaches are not mutually exclusive.
+
+Three modes are available per property:
+
+- **None** - No filtering. All blocks are shown (default).
+- **Simple** - Check the blocks that should be available.
+- **Complex** - Define weighted allow/deny rules per block and user group. The rule with the highest weight wins.
+
+Configuration is stored as JSON under `blockfilter/{documentTypeAlias}.json` in your site root, keyed by alias rather than GUID so rules carry across environments without manual adjustment.
 
 ### How complex rules are evaluated
 
@@ -122,12 +143,84 @@ By default the dropdown lists the real root nodes (level 1). On setups where the
 }
 ```
 
-- `AllowedBlockPlacementParentContentIds` - GUIDs of parent nodes whose children are added to the dropdown, alongside the real root nodes.
-- `AllowedDocumentTypeAliases` - if set, only nodes of these document types are listed. Use it to hide container roots you never want to target directly.
-
 Rules that reference a node not currently listed (for example, one saved before these options were configured) still evaluate normally and are shown in the dropdown as "Unlisted node".
 
 ---
+
+## Extending / API
+
+`RemodelBlockCatalogueNotification` (namespace `kraftvaerk.umbraco.blockfilter.Backend.Notifications`) is published every time the block catalogue opens. Its `Model` (`BlockCatalogueModel`) gives you:
+
+| Property | Description |
+|----------|-------------|
+| `Blocks` | The blocks the catalogue will show. Each has `Alias` (element type alias, resolved for you), `ContentElementTypeKey`, `GroupKey`, areas, etc. Replace or filter this list. |
+| `BlockGroups` | The block groups of the property editor. |
+| `User` | The current backoffice user (`IUser`), including `Groups`. |
+| `ContentTypeAlias` / `ContentTypeId` | The document type (or, inside a nested block, the owning element type) being edited. |
+| `ContentId` | Key of the content node being edited. |
+| `EditorAlias` | Alias of the Block List / Block Grid property. |
+
+The notification is cancelable: set `notification.Cancel = true` to refuse the request (the API answers 409 and the catalogue is not filtered).
+
+The backoffice talks to a small Management-API-style controller at `/api/v1/blockfilter` (OpenAPI document `blockfilter-api-v1`), protected by the backoffice access policy.
+
+---
+
+## Development
+
+Requirements: the .NET 11 SDK (see `global.json`; it also builds the `net10.0` target) and Node.js with npm.
+
+```powershell
+git clone https://github.com/kraftvaerk/kraftvaerk.umbraco.blockfilter
+cd kraftvaerk.umbraco.blockfilter
+./build.ps1 verify     # build, unit tests on 17/18/19, pack, e2e on 17/18/19 against the packed nupkg
+```
+
+| Command | What it does |
+|---------|--------------|
+| `./build.ps1 build` | `npm ci` + build the backoffice extension, `dotnet build -c Release` (net10.0 + net11.0) |
+| `./build.ps1 test` | Unit tests: net10.0 @ Umbraco 17.8.3, net10.0 @ 18.3.3, net11.0 @ 19.0.0-rc4 |
+| `./build.ps1 pack` | Pack to `artifacts/nupkg` and validate the package contents and dependency ranges |
+| `./build.ps1 run -Umbraco 19 [-Package]` | Run a dev site (with `-Package`: against the packed nupkg) |
+| `./build.ps1 e2e [-Umbraco 17,18,19] [-Package:$false]` | Start each site in the background, run Playwright, stop it. Default: all three, against the packed nupkg |
+| `./build.ps1 clean-sites` | Delete the site databases; the next run reinstalls and reimports uSync |
+
+### Repository layout
+
+```
+src/Kraftvaerk.Umbraco.Blockfilter/            the NuGet package (Razor class library, static web assets)
+src/Kraftvaerk.Umbraco.Blockfilter.Extension/  backoffice client (Vite + TypeScript), built into the package's wwwroot
+tests/Kraftvaerk.Umbraco.Blockfilter.Tests/    xUnit tests (net10.0 + net11.0)
+tests/e2e/                                     Playwright tests against a running site
+sites/v17, sites/v18, sites/v19                dev sites, seeded from sites/uSync
+```
+
+The package project builds the extension itself (`npm run build`, before static web assets are resolved), so a plain `dotnet build` works too. Pass `-p:SkipExtensionBuild=true` to build without Node and use the committed bundle.
+
+### Dev sites
+
+| Site | Umbraco | .NET | URL |
+|------|---------|------|-----|
+| `sites/v17` | 17.8.3 | net10.0 | https://localhost:44117 |
+| `sites/v18` | 18.3.3 | net10.0 | https://localhost:44118 |
+| `sites/v19` | 19.0.0-rc4 | net11.0 | https://localhost:44119 |
+
+Log in with **admin@example.com / 1234567890**. Each site installs itself unattended into SQLite on first run and imports the shared uSync seed: a *Home* page whose Block Grid has a Simple rule (`blockfilter/home.json`: only "RTE Block") and a *Page* with the same grid and no rule. uSync export on save is off, so the seed is not rewritten by clicking around.
+
+By default a site references `src/` directly. Build it with `-p:UseLocalPackage=true` (what `build.ps1 run -Package` and `e2e` do) to consume `artifacts/nupkg` instead.
+
+### E2E tests
+
+```powershell
+./build.ps1 e2e -Umbraco 19            # one version, against the packed nupkg
+cd tests/e2e; $env:UMBRACO_URL = 'https://localhost:44119'; npx playwright test   # against a site you started yourself
+```
+
+---
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
 
 ## License & contributing
 
