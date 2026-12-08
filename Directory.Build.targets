@@ -1,0 +1,10 @@
+<Project>
+  <!--
+    Umbraco.Cms copies its appsettings JSON schema files into every referencing project's directory,
+    once per target framework and in parallel, which races ("file is being used by another process")
+    in the multi-targeted package and test projects. Only the dev sites need them (sites/ has its own
+    Directory.Build.targets, so these no-op overrides do not apply there).
+  -->
+  <Target Name="CopyUmbracoJsonSchemaFiles" />
+  <Target Name="AddUmbracoJsonSchemaReferences" />
+</Project>
