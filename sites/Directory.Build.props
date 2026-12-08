@@ -1,0 +1,17 @@
+<Project>
+  <!-- Dev sites: sites/v17, sites/v18, sites/v19. Each site project sets TargetFramework,
+       UmbracoCmsVersion and USyncVersion; everything else is shared here. -->
+  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)..'))" />
+
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <!-- Umbraco ships precompressed backoffice files -->
+    <CompressionEnabled>false</CompressionEnabled>
+    <!-- Razor files are needed for the backoffice to work correctly -->
+    <CopyRazorGenerateFilesToPublishDirectory>true</CopyRazorGenerateFilesToPublishDirectory>
+    <!-- Dev-only sites pinned to the reference versions; advisories are reviewed on the package, not here -->
+    <NuGetAudit>false</NuGetAudit>
+    <!-- Package mode: build.ps1 run/e2e -Package, or dotnet build -p:UseLocalPackage=true -->
+    <UseLocalPackage Condition="'$(UseLocalPackage)' == ''">false</UseLocalPackage>
+  </PropertyGroup>
+</Project>

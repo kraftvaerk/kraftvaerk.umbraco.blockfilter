@@ -47,15 +47,20 @@ export const onInit: UmbEntryPointOnInit = async (_host, extensionRegistry) => {
   _host.consumeContext(UMB_AUTH_CONTEXT, (authContext) => {
     if (!authContext) return;
 
-    const base = authContext.getServerUrl() ?? '';
-    OpenAPI.BASE = base;
-    // Use a factory so every request gets a fresh token rather than the one
-    // captured at startup (which may expire during long editing sessions).
-    OpenAPI.TOKEN = async () => (await authContext.getLatestToken()) ?? '';
+    // Umbraco-compat: getServerUrl()/getLatestToken() were removed from UMB_AUTH_CONTEXT in Umbraco 19
+    // (cookie-based auth). getOpenApiConfiguration() exists on 17, 18 and 19: on 17/18 its token()
+    // resolves the bearer token, on 19 it resolves undefined and the auth cookie is sent instead.
+    const apiConfig = authContext.getOpenApiConfiguration();
+    OpenAPI.BASE = apiConfig.base ?? '';
+    OpenAPI.WITH_CREDENTIALS = true;
+    OpenAPI.CREDENTIALS = apiConfig.credentials ?? 'same-origin';
+    // A resolver, so every request gets a fresh token rather than the one captured at startup
+    // (which may expire during long editing sessions).
+    OpenAPI.TOKEN = async () => (await apiConfig.token()) ?? '';
 
     (async () => {
       try {
-        const client = new BlockfilterClient({ TOKEN: OpenAPI.TOKEN, BASE: base });
+        const client = new BlockfilterClient(OpenAPI);
         const settings = await client.v1.getBlockfilterSettings();
         if (settings.enableSettingsTab === true) {
           extensionRegistry.register(settingsTabManifest);

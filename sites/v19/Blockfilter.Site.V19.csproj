@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>Blockfilter.Site.V19</RootNamespace>
+    <UmbracoCmsVersion>19.0.0-rc4</UmbracoCmsVersion>
+    <USyncVersion>19.0.0-rc3</USyncVersion>
+  </PropertyGroup>
+  <!-- Package references (Umbraco, uSync, Block Filter) are added in ../Directory.Build.targets -->
+</Project>

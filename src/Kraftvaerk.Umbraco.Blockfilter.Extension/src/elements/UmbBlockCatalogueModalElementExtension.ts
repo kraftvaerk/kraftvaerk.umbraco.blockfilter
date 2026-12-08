@@ -133,10 +133,7 @@ export class UmbBlockCatalogueModalElementExtension extends UmbBlockCatalogueMod
       pageTypeId: ownerTypeId
     };
 
-    const bfc = new BlockfilterClient({
-      TOKEN: OpenAPI.TOKEN,
-      BASE: OpenAPI.BASE
-    });
+    const bfc = new BlockfilterClient(OpenAPI);
 
     const response = await bfc.v1.postBlockfilterRemodel({
       requestBody: requestObject

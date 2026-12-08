@@ -1,0 +1,17 @@
+<Project>
+  <ItemGroup>
+    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoCmsVersion)" />
+    <PackageReference Include="uSync" Version="$(USyncVersion)" />
+  </ItemGroup>
+
+  <!-- Dev loop (default): reference the package project directly. -->
+  <ItemGroup Condition="'$(UseLocalPackage)' != 'true'">
+    <ProjectReference Include="$(MSBuildThisFileDirectory)..\src\Kraftvaerk.Umbraco.Blockfilter\Kraftvaerk.Umbraco.Blockfilter.csproj" />
+  </ItemGroup>
+
+  <!-- Package mode: consume the packed nupkg from artifacts/nupkg (source added in nuget.config).
+       $(Version) comes from VersionPrefix/VersionSuffix in the root Directory.Build.props. -->
+  <ItemGroup Condition="'$(UseLocalPackage)' == 'true'">
+    <PackageReference Include="Kraftvaerk.Umbraco.Blockfilter" Version="[$(Version)]" />
+  </ItemGroup>
+</Project>
