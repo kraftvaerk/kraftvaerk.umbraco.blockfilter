@@ -2,6 +2,7 @@
 
 [![NuGet](https://img.shields.io/nuget/vpre/Kraftvaerk.Umbraco.Blockfilter?label=NuGet)](https://www.nuget.org/packages/Kraftvaerk.Umbraco.Blockfilter)
 [![Umbraco Marketplace](https://img.shields.io/badge/Umbraco-Marketplace-3544B1)](https://marketplace.umbraco.com/package/kraftvaerk.umbraco.blockfilter)
+[![CI](https://github.com/kraftvaerk/kraftvaerk.umbraco.blockfilter/actions/workflows/ci.yml/badge.svg)](https://github.com/kraftvaerk/kraftvaerk.umbraco.blockfilter/actions/workflows/ci.yml)
 
 By default, Umbraco's Block Catalogue shows every configured block to every editor, every time. Block Filter gives you control over that.
 
@@ -11,14 +12,18 @@ It replaces the Block Catalogue Modal with one it controls, and fires a `Remodel
 
 ## Compatibility
 
-| Umbraco      | .NET    | Block Filter      |
-|--------------|---------|-------------------|
-| 17 (LTS)     | .NET 10 | ✔ 1.7.0-rc.1      |
-| 18           | .NET 10 | ✔ 1.7.0-rc.1      |
-| 19 (RC)      | .NET 11 | ✔ 1.7.0-rc.1 (built against 19.0.0-rc4) |
-| 16           | .NET 9  | use 1.6.x         |
+| Umbraco                | .NET                | Package version | Tested with    |
+|------------------------|---------------------|-----------------|----------------|
+| 19 (RC)                | .NET 11 (`net11.0`) | 1.7.0-rc.1 ✔    | 19.0.0-rc4     |
+| 18                     | .NET 10 (`net10.0`) | 1.7.0-rc.1 ✔    | 18.3.3         |
+| 17 (LTS), 17.5.3+      | .NET 10 (`net10.0`) | 1.7.0-rc.1 ✔    | 17.5.3, 17.8.3 |
+| 17.0 – 17.5.2          | .NET 10             | 1.6.x           |                |
+| 16                     | .NET 9              | 1.6.x           |                |
 
-One package covers all three: the `net10.0` build serves Umbraco 17 and 18, the `net11.0` build serves Umbraco 19. The package carries a prerelease suffix while Umbraco 19 is a release candidate.
+One package covers Umbraco 17, 18 and 19: the `net10.0` asset depends on `Umbraco.Cms [17.5.3, 19.0.0)`, the `net11.0`
+asset on `Umbraco.Cms [19.0.0-rc4, 20.0.0)`. The minimum Umbraco 17 version is 17.5.3, the first release without the
+Delivery API advisory [GHSA-wr57-hqmp-fgvh](https://github.com/advisories/GHSA-wr57-hqmp-fgvh). The `-rc` suffix is
+there because Umbraco 19 itself is still a release candidate; it goes away when Umbraco 19 is released.
 
 ---
 
@@ -168,53 +173,63 @@ The backoffice talks to a small Management-API-style controller at `/api/v1/bloc
 
 ## Development
 
-Requirements: the .NET 11 SDK (see `global.json`; it also builds the `net10.0` target) and Node.js with npm.
+<!-- >>> kraftvaerk-shared:readme-development (edit in kraftvaerk-umbraco/shared/blocks, then run sync-shared.ps1) -->
+Requirements: the .NET 11 SDK (see `global.json`; it also builds the `net10.0` target), Node.js 20+ with npm on
+`PATH`, and Windows PowerShell 5.1 or PowerShell 7 for `build.ps1`.
 
 ```powershell
-git clone https://github.com/kraftvaerk/kraftvaerk.umbraco.blockfilter
-cd kraftvaerk.umbraco.blockfilter
-./build.ps1 verify     # build, unit tests on 17/18/19, pack, e2e on 17/18/19 against the packed nupkg
+./build.ps1 verify     # build -> unit tests (17.5.3 floor, 17, 18, 19) -> pack -> e2e on 17/18/19 against the nupkg
 ```
 
 | Command | What it does |
 |---------|--------------|
-| `./build.ps1 build` | `npm ci` + build the backoffice extension, `dotnet build -c Release` (net10.0 + net11.0) |
-| `./build.ps1 test` | Unit tests: net10.0 @ Umbraco 17.8.3, net10.0 @ 18.3.3, net11.0 @ 19.0.0-rc4 |
-| `./build.ps1 pack` | Pack to `artifacts/nupkg` and validate the package contents and dependency ranges |
-| `./build.ps1 run -Umbraco 19 [-Package]` | Run a dev site (with `-Package`: against the packed nupkg) |
-| `./build.ps1 e2e [-Umbraco 17,18,19] [-Package:$false]` | Start each site in the background, run Playwright, stop it. Default: all three, against the packed nupkg |
-| `./build.ps1 clean-sites` | Delete the site databases; the next run reinstalls and reimports uSync |
+| `./build.ps1 build` | `npm ci` + build the backoffice extension (if any), `dotnet build -c Release` (net10.0 + net11.0) |
+| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.5.3 (floor), 17.8.3, 18.3.3 and net11.0 @ 19.0.0-rc4 |
+| `./build.ps1 pack` | pack to `artifacts/nupkg` and validate the nupkg (both TFMs, dependency ranges, assets, README, icon) |
+| `./build.ps1 run -Umbraco 17\|18\|19 [-Package]` | run a dev site (+ example frontend); `-Package`: against the packed nupkg |
+| `./build.ps1 e2e [-Umbraco 17,18,19] [-ProjectReference]` | start each site, run Playwright, stop it; default: all three against the packed nupkg |
+| `./build.ps1 verify [-ProjectReference]` | all of the above from a clean database; summary in `artifacts/verify-summary.md` |
+| `./build.ps1 clean-sites` | delete the site databases; the next run reinstalls and re-imports uSync |
+
+The dev sites install themselves unattended (SQLite) and import their uSync seed on first boot. Log in with
+**admin@example.com / 1234567890**. A site references `src/` by default; built with `-p:UseLocalPackage=true` (what
+`run -Package`, `e2e` and `verify` do) it restores the packed nupkg from `artifacts/nupkg` instead.
+
+To run the Playwright tests against a site you started yourself:
+
+```powershell
+./build.ps1 run -Umbraco 19                                   # in one terminal
+cd tests/e2e; npm ci; npx playwright install chromium         # in another
+$env:UMBRACO_URL = 'https://localhost:<https port>'; npx playwright test   # + $env:FRONTEND_URL for headless packages
+```
+<!-- <<< kraftvaerk-shared:readme-development -->
+
+### Dev sites
+
+| Site | Umbraco | .NET | Backoffice | HTTP |
+|------|---------|------|------------|------|
+| `sites/v17` | 17.8.3 | net10.0 | https://localhost:44117/umbraco | http://localhost:54117 |
+| `sites/v18` | 18.3.3 | net10.0 | https://localhost:44118/umbraco | http://localhost:54118 |
+| `sites/v19` | 19.0.0-rc4 | net11.0 | https://localhost:44119/umbraco | http://localhost:54119 |
+
+Every site imports the shared uSync seed in `sites/uSync`: a *Home* page whose Block Grid has a Simple rule
+(`blockfilter/home.json`: only "RTE Block") and a *Page* with the same grid and no rule. uSync export on save is off,
+so the seed is not rewritten by clicking around.
 
 ### Repository layout
 
 ```
 src/Kraftvaerk.Umbraco.Blockfilter/            the NuGet package (Razor class library, static web assets)
 src/Kraftvaerk.Umbraco.Blockfilter.Extension/  backoffice client (Vite + TypeScript), built into the package's wwwroot
-tests/Kraftvaerk.Umbraco.Blockfilter.Tests/    xUnit tests (net10.0 + net11.0)
+tests/Kraftvaerk.Umbraco.Blockfilter.Tests/    xUnit tests (net10.0 + net11.0) + the shared tests in tests/Shared
 tests/e2e/                                     Playwright tests against a running site
 sites/v17, sites/v18, sites/v19                dev sites, seeded from sites/uSync
 ```
 
-The package project builds the extension itself (`npm run build`, before static web assets are resolved), so a plain `dotnet build` works too. Pass `-p:SkipExtensionBuild=true` to build without Node and use the committed bundle.
-
-### Dev sites
-
-| Site | Umbraco | .NET | URL |
-|------|---------|------|-----|
-| `sites/v17` | 17.8.3 | net10.0 | https://localhost:44117 |
-| `sites/v18` | 18.3.3 | net10.0 | https://localhost:44118 |
-| `sites/v19` | 19.0.0-rc4 | net11.0 | https://localhost:44119 |
-
-Log in with **admin@example.com / 1234567890**. Each site installs itself unattended into SQLite on first run and imports the shared uSync seed: a *Home* page whose Block Grid has a Simple rule (`blockfilter/home.json`: only "RTE Block") and a *Page* with the same grid and no rule. uSync export on save is off, so the seed is not rewritten by clicking around.
-
-By default a site references `src/` directly. Build it with `-p:UseLocalPackage=true` (what `build.ps1 run -Package` and `e2e` do) to consume `artifacts/nupkg` instead.
-
-### E2E tests
-
-```powershell
-./build.ps1 e2e -Umbraco 19            # one version, against the packed nupkg
-cd tests/e2e; $env:UMBRACO_URL = 'https://localhost:44119'; npx playwright test   # against a site you started yourself
-```
+The package project builds the extension itself (`npm run build`, before static web assets are resolved), so a plain
+`dotnet build` works too. Pass `-p:SkipExtensionBuild=true` to build without Node and use the committed bundle.
+The assembly and namespaces keep their historical name, `kraftvaerk.umbraco.blockfilter.Backend`, so existing code
+that references them keeps compiling.
 
 ---
 
@@ -222,7 +237,7 @@ cd tests/e2e; $env:UMBRACO_URL = 'https://localhost:44119'; npx playwright test 
 
 See [CHANGELOG.md](CHANGELOG.md).
 
-## License & contributing
+## License
 
 MIT licensed and open to contributions. If you find a bug or have an idea, open an issue or submit a pull request.
 
