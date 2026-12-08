@@ -1,42 +1,55 @@
 import { defineConfig, devices } from '@playwright/test';
+import * as path from 'node:path';
 
 /**
- * E2E tests for Kraftvaerk.Umbraco.Blockfilter against a running dev site.
+ * Shared Playwright config, identical in every Kraftvaerk Umbraco package repo
+ * (edit it in kraftvaerk-umbraco/shared/files and run sync-shared.ps1).
  *
- *   UMBRACO_URL      site to test (default: the v17 site, https://localhost:44117)
- *   UMBRACO_VERSION  label used in report names (17 | 18 | 19), informational only
- *
- * ./build.ps1 e2e starts the sites, sets these variables and runs this suite for each version.
+ * `./build.ps1 e2e` starts one site (and the example frontend, if the repo has one) per Umbraco version and sets:
+ *   UMBRACO_URL       site under test, e.g. https://localhost:44119 (required)
+ *   FRONTEND_URL      example frontend, e.g. http://localhost:3219 (headless packages only)
+ *   UMBRACO_VERSION   17 | 18 | 19
+ *   E2E_RESULTS_FILE  JSON report; build.ps1 reads the pass/fail counts from it
+ * To run against a site you started yourself (`./build.ps1 run -Umbraco 19`), set UMBRACO_URL (+ FRONTEND_URL) and
+ * run `npx playwright test` in tests/e2e. Ports per repo and version are listed in the README.
  */
-const baseURL = process.env.UMBRACO_URL ?? 'https://localhost:44117';
-const version = process.env.UMBRACO_VERSION ?? 'local';
+export const umbracoUrl = (process.env.UMBRACO_URL ?? '').replace(/\/$/, '');
+if (!umbracoUrl) {
+  throw new Error('UMBRACO_URL is not set. Run ./build.ps1 e2e, or start a site and set UMBRACO_URL to its https URL.');
+}
+export const frontendUrl = (process.env.FRONTEND_URL ?? '').replace(/\/$/, '');
+export const umbracoVersion = process.env.UMBRACO_VERSION ?? '';
+/** Logged-in admin session written by tests/auth.setup.ts, one per site. */
+export const storageState = path.join(__dirname, '.auth', `admin-${new URL(umbracoUrl).port || 'default'}.json`);
 
-export const STORAGE_STATE = '.auth/admin.json';
+const label = umbracoVersion ? `v${umbracoVersion}` : 'local';
 
 export default defineConfig({
   testDir: './tests',
+  outputDir: `./test-results/${label}`,
+  timeout: 90_000,
+  expect: { timeout: 20_000 },
   fullyParallel: false,
   workers: 1,
   retries: process.env.CI ? 1 : 0,
-  timeout: 60_000,
-  expect: { timeout: 15_000 },
-  outputDir: `test-results/v${version}`,
+  forbidOnly: !!process.env.CI,
   reporter: [
     ['list'],
-    ['json', { outputFile: `test-results/v${version}/results.json` }],
+    ['json', { outputFile: process.env.E2E_RESULTS_FILE ?? `./test-results/${label}/results.json` }],
   ],
   use: {
-    baseURL,
+    baseURL: umbracoUrl,
     ignoreHTTPSErrors: true,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
   projects: [
-    { name: 'setup', testMatch: /.*\.setup\.ts/ },
+    { name: 'setup', testMatch: /auth\.setup\.ts/ },
     {
       name: 'chromium',
-      use: { ...devices['Desktop Chrome'], storageState: STORAGE_STATE },
+      use: { ...devices['Desktop Chrome'], storageState },
       dependencies: ['setup'],
     },
   ],
+  metadata: { umbracoUrl, frontendUrl, umbracoVersion },
 });

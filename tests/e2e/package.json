@@ -1,13 +1,13 @@
 {
-  "name": "kraftvaerk-umbraco-blockfilter-e2e",
+  "name": "kraftvaerk-umbraco-package-e2e",
   "private": true,
-  "type": "module",
+  "description": "Playwright backoffice tests. Shared scaffolding (kraftvaerk-umbraco/shared); run through ../../build.ps1 e2e.",
   "scripts": {
     "test": "playwright test",
     "install-browser": "playwright install chromium"
   },
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
-    "@types/node": "^22.2.0"
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24.0.0"
   }
 }

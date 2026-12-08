@@ -1,7 +1,6 @@
 import { expect, type Locator, type Page } from '@playwright/test';
 
-/** Fixed login for every dev site (sites/v17, v18, v19 appsettings.json). */
-export const ADMIN = { email: 'admin@example.com', password: '1234567890' };
+// Login: ../support/umbraco.ts (shared); tests/auth.setup.ts stores the admin session for every spec.
 
 /** Keys from the shared uSync seed in sites/uSync. */
 export const KEYS = {
@@ -14,17 +13,6 @@ export const KEYS = {
 
 /** Every block configured on the "Default Grid Content" data type. */
 export const ALL_BLOCKS = ['Code Block', 'RTE Block', 'Secret Block', 'Secret THREE Columns', 'Two Columns'];
-
-/** Logs in through the real backoffice login form. */
-export async function login(page: Page) {
-  await page.goto('/umbraco');
-  await page.locator('input[name="username"]').fill(ADMIN.email);
-  await page.locator('input[name="password"]').fill(ADMIN.password);
-  await page.getByRole('button', { name: /login/i }).click();
-  // The section bar only renders for an authenticated user.
-  await expect(page.getByRole('tab', { name: 'Content' }).or(page.getByRole('link', { name: 'Content', exact: true })).first())
-    .toBeVisible({ timeout: 30_000 });
-}
 
 export async function openDocument(page: Page, key: string) {
   await page.goto(`/umbraco/section/content/workspace/document/edit/${key}/invariant`);

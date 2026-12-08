@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { ALL_BLOCKS, KEYS, blockNames, openBlockCatalogue, openDocument } from '../helpers/umbraco';
+import { ALL_BLOCKS, KEYS, blockNames, openBlockCatalogue, openDocument } from './helpers';
 
 test.describe('block catalogue filtering', () => {
   test('a property with a Simple rule only offers the allowed blocks', async ({ page }) => {
