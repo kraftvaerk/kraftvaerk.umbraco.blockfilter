@@ -1,0 +1,13 @@
+{
+  "name": "kraftvaerk-umbraco-blockfilter-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "playwright test",
+    "install-browser": "playwright install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^22.2.0"
+  }
+}
