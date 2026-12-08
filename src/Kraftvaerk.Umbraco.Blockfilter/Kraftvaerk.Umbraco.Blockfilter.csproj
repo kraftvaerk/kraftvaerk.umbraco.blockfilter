@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
     <!-- net10.0 serves Umbraco 17 and 18, net11.0 serves Umbraco 19. -->
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
@@ -13,20 +13,16 @@
     <PackageTags>umbraco;plugin;package;umbraco-marketplace;kraftvaerk;blocks</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageIcon>logo.png</PackageIcon>
-    <IncludeSymbols>true</IncludeSymbols>
-    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <!-- The package compiles against the lowest supported Umbraco (17.0.0), which has published advisories.
-         Consumers resolve their own (newer) Umbraco version, so the audit warnings here are noise. -->
-    <NoWarn>$(NoWarn);NU1901;NU1902;NU1903;NU1904</NoWarn>
+    <IsPackable>true</IsPackable>
   </PropertyGroup>
 
-  <!-- Umbraco 17 + 18 (17.0.0 is the lowest version the code needs) -->
+  <!-- Umbraco 17 (17.5.3+) + 18. Ranges and versions: Directory.Build.props. -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-    <PackageReference Include="Umbraco.Cms" Version="[17.0.0, 19.0.0)" />
+    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoNet10Range)" />
   </ItemGroup>
   <!-- Umbraco 19 -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
-    <PackageReference Include="Umbraco.Cms" Version="[19.0.0-rc4, 20.0.0)" />
+    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoNet11Range)" />
   </ItemGroup>
 
   <ItemGroup>

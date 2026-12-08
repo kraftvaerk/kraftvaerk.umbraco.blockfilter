@@ -1,34 +1,20 @@
-<Project Sdk="Microsoft.NET.Sdk" TreatAsLocalProperty="UmbracoCmsVersion">
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Unit tests, run once per Umbraco version by ./build.ps1 test (net10.0 @ floor, 17, 18; net11.0 @ 19).
+    The Umbraco version under test is $(UmbracoTestVersion), see Directory.Build.targets; the shared tests in
+    tests/Shared (binary compatibility, version guard) are compiled in from there too.
+  -->
   <PropertyGroup>
     <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
-    <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
     <RootNamespace>Kraftvaerk.Umbraco.Blockfilter.Tests</RootNamespace>
-    <!-- Tests run against reference Umbraco versions, not the package's lower bounds. -->
-    <NuGetAudit>false</NuGetAudit>
-  </PropertyGroup>
-
-  <!--
-    Umbraco version under test. Defaults: 17.8.3 on net10.0, 19.0.0-rc4 on net11.0.
-    Override with -p:UmbracoCmsVersion=...; the value only applies to the target framework it fits
-    (19.x -> net11.0, anything else -> net10.0), because restore always covers both frameworks:
-      dotnet test -f net10.0 -p:UmbracoCmsVersion=18.3.3
-  -->
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net10.0' and ('$(UmbracoCmsVersion)' == '' or $(UmbracoCmsVersion.StartsWith('19.')))">
-    <UmbracoCmsVersion>17.8.3</UmbracoCmsVersion>
-  </PropertyGroup>
-  <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0' and ('$(UmbracoCmsVersion)' == '' or !$(UmbracoCmsVersion.StartsWith('19.')))">
-    <UmbracoCmsVersion>19.0.0-rc4</UmbracoCmsVersion>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoCmsVersion)" />
+    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoTestVersion)" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" PrivateAssets="all" />
     <PackageReference Include="NSubstitute" Version="5.3.0" />
   </ItemGroup>
 
@@ -38,16 +24,5 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\Kraftvaerk.Umbraco.Blockfilter\Kraftvaerk.Umbraco.Blockfilter.csproj" />
-  </ItemGroup>
-
-  <!-- Surface the Umbraco version under test in the test output and the build log. -->
-  <Target Name="ReportUmbracoVersion" BeforeTargets="Build" Condition="'$(TargetFramework)' != ''">
-    <Message Importance="high" Text="Kraftvaerk.Umbraco.Blockfilter.Tests ($(TargetFramework)) -> Umbraco.Cms $(UmbracoCmsVersion)" />
-  </Target>
-  <ItemGroup>
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>UmbracoCmsVersion</_Parameter1>
-      <_Parameter2>$(UmbracoCmsVersion)</_Parameter2>
-    </AssemblyAttribute>
   </ItemGroup>
 </Project>

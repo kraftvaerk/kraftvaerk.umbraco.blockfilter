@@ -1,17 +1,26 @@
 <Project>
+  <!--
+    Dev sites. Shared, identical in every Kraftvaerk Umbraco package repo: edit it in kraftvaerk-umbraco/shared/files
+    and run sync-shared.ps1. Replaces the root Directory.Build.targets for the sites (they need Umbraco's JSON schemas).
+  -->
   <ItemGroup>
-    <PackageReference Include="Umbraco.Cms" Version="$(UmbracoCmsVersion)" />
-    <PackageReference Include="uSync" Version="$(USyncVersion)" />
+    <PackageReference Include="Umbraco.Cms" Version="$(SiteUmbracoVersion)" />
+    <PackageReference Include="uSync" Version="$(SiteUSyncVersion)" />
+  </ItemGroup>
+
+  <!-- App-local ICU, as in the Umbraco project template. -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('windows')) or $([MSBuild]::IsOSPlatform('linux'))">
+    <PackageReference Include="Microsoft.ICU.ICU4C.Runtime" Version="$(UmbracoAppLocalIcuVersion)" />
+    <RuntimeHostConfigurationOption Include="System.Globalization.AppLocalIcu" Value="$(UmbracoAppLocalIcuVersion)" />
   </ItemGroup>
 
   <!-- Dev loop (default): reference the package project directly. -->
   <ItemGroup Condition="'$(UseLocalPackage)' != 'true'">
-    <ProjectReference Include="$(MSBuildThisFileDirectory)..\src\Kraftvaerk.Umbraco.Blockfilter\Kraftvaerk.Umbraco.Blockfilter.csproj" />
+    <ProjectReference Include="$(KraftvaerkRepoRoot)$(KraftvaerkPackageProject)" />
   </ItemGroup>
 
-  <!-- Package mode: consume the packed nupkg from artifacts/nupkg (source added in nuget.config).
-       $(Version) comes from VersionPrefix/VersionSuffix in the root Directory.Build.props. -->
+  <!-- Package mode: the packed nupkg, exactly this version ($(Version) comes from repo.props). -->
   <ItemGroup Condition="'$(UseLocalPackage)' == 'true'">
-    <PackageReference Include="Kraftvaerk.Umbraco.Blockfilter" Version="[$(Version)]" />
+    <PackageReference Include="$(KraftvaerkPackageId)" Version="[$(Version)]" />
   </ItemGroup>
 </Project>

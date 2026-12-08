@@ -1,9 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Umbraco 17 dev site. Shared setup (Umbraco, uSync, the package): ../Directory.Build.props and .targets. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>Blockfilter.Site.V17</RootNamespace>
-    <UmbracoCmsVersion>17.8.3</UmbracoCmsVersion>
-    <USyncVersion>17.6.4</USyncVersion>
+    <SiteUmbracoVersion>$(Umbraco17Version)</SiteUmbracoVersion>
+    <SiteUSyncVersion>$(USync17Version)</SiteUSyncVersion>
   </PropertyGroup>
-  <!-- Package references (Umbraco, uSync, Block Filter) are added in ../Directory.Build.targets -->
 </Project>
