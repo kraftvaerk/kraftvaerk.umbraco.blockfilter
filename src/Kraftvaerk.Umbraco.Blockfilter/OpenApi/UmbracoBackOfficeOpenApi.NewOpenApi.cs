@@ -1,11 +1,11 @@
-#if NET10_0_OR_GREATER
-
 using System.Linq.Expressions;
 using System.Reflection;
 using System.Runtime.CompilerServices;
 using Umbraco.Cms.Core.Composing;
 
 namespace kraftvaerk.umbraco.blockfilter.Backend.OpenApi;
+
+// Umbraco-compat: Umbraco 18+ (Microsoft.AspNetCore.OpenApi). Resolved by reflection because these types do not exist on 17.
 
 public static partial class UmbracoBackOfficeOpenApi
 {
@@ -96,4 +96,3 @@ public static partial class UmbracoBackOfficeOpenApi
     }
 }
 
-#endif

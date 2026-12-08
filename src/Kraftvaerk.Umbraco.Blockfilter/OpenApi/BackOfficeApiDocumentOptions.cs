@@ -4,7 +4,7 @@ namespace kraftvaerk.umbraco.blockfilter.Backend.OpenApi;
 /// Describes a back-office OpenAPI document to register via
 /// <see cref="UmbracoBackOfficeOpenApi.Register"/>.
 /// All string/Uri fields map to standard OpenAPI Info object fields and are
-/// applied on every supported Umbraco version (16 → 18+).
+/// applied on every supported Umbraco version (17 → 19).
 /// </summary>
 public sealed record BackOfficeApiDocumentOptions(string DocumentName, string Title)
 {

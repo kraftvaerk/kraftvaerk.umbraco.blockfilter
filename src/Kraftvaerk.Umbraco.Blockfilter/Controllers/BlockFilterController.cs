@@ -131,7 +131,13 @@ public class BlockFilterController : ControllerBase
                  continue;
              }
 
+#if NET11_0_OR_GREATER
+             // Umbraco-compat: Umbraco 19 removed the overload without propertyAliases. Only name, key and
+             // content type are needed here, so skip loading custom properties (empty array).
+             var children = _contentService.GetPagedChildren(parentContent.Id, 0, int.MaxValue, out _, propertyAliases: [], filter: null, ordering: null, loadTemplates: false);
+#else
              var children = _contentService.GetPagedChildren(parentContent.Id, 0, int.MaxValue, out _);
+#endif
              foreach (var child in children)
                  AddIfAllowed(child);
          }
