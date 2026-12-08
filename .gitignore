@@ -483,4 +483,29 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-kraftvaerk.umbraco.blockfilter.Frontend/.agents/
+##
+## Kraftvaerk repo specifics
+##
+
+# Local Claude Code settings
+.claude/settings.local.json
+
+# Schema files the Umbraco.Cms package copies into the package project on build
+/src/Kraftvaerk.Umbraco.Blockfilter/appsettings-schema.json
+/src/Kraftvaerk.Umbraco.Blockfilter/appsettings-schema.Umbraco.*.json
+/src/Kraftvaerk.Umbraco.Blockfilter/umbraco-package-schema.json
+
+# Dev sites (sites/v17, v18, v19)
+sites/*/appsettings-schema*.json
+sites/*/umbraco-package-schema.json
+sites/*/umbraco/Data/
+sites/*/umbraco/Logs/
+sites/*/umbraco/models/
+sites/*/wwwroot/media/
+sites/*/App_Data/
+*.sqlite*
+
+# Playwright
+tests/e2e/test-results/
+tests/e2e/playwright-report/
+tests/e2e/.auth/

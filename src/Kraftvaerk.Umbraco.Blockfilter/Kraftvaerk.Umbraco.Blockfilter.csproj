@@ -1,40 +1,44 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
   <PropertyGroup>
-    <TargetFrameworks>net9.0;net10.0</TargetFrameworks>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <!-- net10.0 serves Umbraco 17 and 18, net11.0 serves Umbraco 19. -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <!-- Kept from the pre-src/ layout so existing consumers see the same assembly and namespaces. -->
+    <AssemblyName>kraftvaerk.umbraco.blockfilter.Backend</AssemblyName>
+    <RootNamespace>kraftvaerk.umbraco.blockfilter.Backend</RootNamespace>
     <StaticWebAssetBasePath>/</StaticWebAssetBasePath>
+
     <PackageId>Kraftvaerk.Umbraco.Blockfilter</PackageId>
     <Title>Kraftvaerk.Umbraco.Blockfilter</Title>
-    <Authors>Kraftvaerk,Kaspar Boel Kjeldsen</Authors>
-	<Company>Kraftvaerk</Company>
+    <Description>An Umbraco package that lets you filter available blocks dynamically based on user, page, or any custom logic.</Description>
+    <PackageTags>umbraco;plugin;package;umbraco-marketplace;kraftvaerk;blocks</PackageTags>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-	<PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageIcon>logo.png</PackageIcon>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
-    <PackageOutputPath>$(OutputPath)</PackageOutputPath>
-    <Version>1.6.1</Version>
-	<PackageIcon>logo.png</PackageIcon>
-	<PackageProjectUrl>https://github.com/kraftvaerk/kraftvaerk.umbraco.blockfilter</PackageProjectUrl>
-	<RepositoryUrl>https://github.com/kraftvaerk/kraftvaerk.umbraco.blockfilter</RepositoryUrl>
-	<PackageTags>umbraco;plugin;package;umbraco-marketplace;kraftvaerk;blocks;</PackageTags>
-	<Description>An Umbraco package that lets you filter available blocks dynamically based on user, page, or any custom logic.</Description>
+    <!-- The package compiles against the lowest supported Umbraco (17.0.0), which has published advisories.
+         Consumers resolve their own (newer) Umbraco version, so the audit warnings here are noise. -->
+    <NoWarn>$(NoWarn);NU1901;NU1902;NU1903;NU1904</NoWarn>
   </PropertyGroup>
-  <ItemGroup Condition="'$(TargetFramework)' == 'net9.0'">
-    <PackageReference Include="Umbraco.Cms" Version="[16.0.0, 17.0.0)" />
-  </ItemGroup>
+
+  <!-- Umbraco 17 + 18 (17.0.0 is the lowest version the code needs) -->
   <ItemGroup Condition="'$(TargetFramework)' == 'net10.0'">
-	  <PackageReference Include="Umbraco.Cms" Version="[17.0.0, 19.0.0)" />
+    <PackageReference Include="Umbraco.Cms" Version="[17.0.0, 19.0.0)" />
   </ItemGroup>
+  <!-- Umbraco 19 -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageReference Include="Umbraco.Cms" Version="[19.0.0-rc4, 20.0.0)" />
+  </ItemGroup>
+
   <ItemGroup>
     <None Include="buildTransitive\**" Pack="true" PackagePath="buildTransitive" />
-	  <!-- Include the schema file in the root of the package -->
-	  <None Include="appsettings-schema.blockfilter.json" Pack="true" PackagePath="\" />
-	  <None Include="Images\logo.png" Pack="true" PackagePath="" />
-	  <None Include="..\README.md">
-		  <Pack>True</Pack>
-		  <PackagePath>\</PackagePath>
-	  </None>
+    <!-- Include the schema file in the root of the package -->
+    <None Include="appsettings-schema.blockfilter.json" Pack="true" PackagePath="\" />
+    <None Include="Images\logo.png" Pack="true" PackagePath="" />
+    <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Kraftvaerk.Umbraco.Blockfilter.Tests" />
   </ItemGroup>
 
   <!--
@@ -47,7 +51,7 @@
     Set SkipExtensionBuild=true to build without Node and use the committed output as-is.
   -->
   <PropertyGroup>
-    <ExtensionProjectDir>$(MSBuildProjectDirectory)\..\kraftvaerk.umbraco.blockfilter.Extension\</ExtensionProjectDir>
+    <ExtensionProjectDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '..', 'Kraftvaerk.Umbraco.Blockfilter.Extension'))</ExtensionProjectDir>
     <ExtensionOutDir>wwwroot\App_Plugins\kraftvaerk.umbraco.blockfilter.frontend\</ExtensionOutDir>
   </PropertyGroup>
 
@@ -78,8 +82,9 @@
 
   <!-- Vite rewrites dist.js on every build, so it doubles as the up-to-date marker. -->
   <Target Name="BuildExtensionCore" Inputs="@(ExtensionInputs)" Outputs="$(ExtensionOutDir)dist.js">
+    <!-- A fresh clone has no node_modules yet; build.ps1 runs npm ci itself, a plain dotnet build relies on this. -->
+    <Exec Command="npm ci --no-audit --no-fund" WorkingDirectory="$(ExtensionProjectDir)" Condition="!Exists('$(ExtensionProjectDir)node_modules')" />
     <Exec Command="npm run build" WorkingDirectory="$(ExtensionProjectDir)" />
   </Target>
 
 </Project>
-
