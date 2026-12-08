@@ -2,11 +2,25 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "umbraco-latest",
+      "name": "blockfilter-v17",
       "runtimeExecutable": "dotnet",
-      "runtimeArgs": ["run", "--project", "Umbraco/latest/Umbraco-latest.csproj", "--launch-profile", "Umbraco.Web.UI"],
-      "port": 44323,
-      "url": "https://localhost:44323"
+      "runtimeArgs": ["run", "--project", "sites/v17/Blockfilter.Site.V17.csproj", "--launch-profile", "Blockfilter.Site.V17"],
+      "port": 44117,
+      "url": "https://localhost:44117"
+    },
+    {
+      "name": "blockfilter-v18",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "sites/v18/Blockfilter.Site.V18.csproj", "--launch-profile", "Blockfilter.Site.V18"],
+      "port": 44118,
+      "url": "https://localhost:44118"
+    },
+    {
+      "name": "blockfilter-v19",
+      "runtimeExecutable": "dotnet",
+      "runtimeArgs": ["run", "--project", "sites/v19/Blockfilter.Site.V19.csproj", "--launch-profile", "Blockfilter.Site.V19"],
+      "port": 44119,
+      "url": "https://localhost:44119"
     }
   ]
 }

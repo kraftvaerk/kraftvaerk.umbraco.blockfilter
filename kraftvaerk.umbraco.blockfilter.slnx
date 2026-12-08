@@ -2,4 +2,20 @@
   <Folder Name="/src/">
     <Project Path="src/Kraftvaerk.Umbraco.Blockfilter/Kraftvaerk.Umbraco.Blockfilter.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Kraftvaerk.Umbraco.Blockfilter.Tests/Kraftvaerk.Umbraco.Blockfilter.Tests.csproj" />
+  </Folder>
+  <Folder Name="/sites/">
+    <Project Path="sites/v17/Blockfilter.Site.V17.csproj" />
+    <Project Path="sites/v18/Blockfilter.Site.V18.csproj" />
+    <Project Path="sites/v19/Blockfilter.Site.V19.csproj" />
+  </Folder>
+  <Folder Name="/Solution Items/">
+    <File Path="build.ps1" />
+    <File Path="Directory.Build.props" />
+    <File Path="global.json" />
+    <File Path="nuget.config" />
+    <File Path="README.md" />
+    <File Path="CHANGELOG.md" />
+  </Folder>
 </Solution>
