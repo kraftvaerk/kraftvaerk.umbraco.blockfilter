@@ -3,7 +3,7 @@
     "id": "kraftvaerk.umbraco.blockfilter.Frontend",
     "name": "kraftvaerk.umbraco.blockfilter.Frontend",
     "allowPackageTelemetry": true,
-    "version": "1.7.0-rc.1",
+    "version": "1.7.0",
     "extensions": [
         {
           "name": "knowit-kraftvaerk.umbraco.blockfilter.Frontend EntryPoint",

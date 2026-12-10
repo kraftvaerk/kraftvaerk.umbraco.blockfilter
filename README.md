@@ -14,16 +14,15 @@ It replaces the Block Catalogue Modal with one it controls, and fires a `Remodel
 
 | Umbraco                | .NET                | Package version | Tested with    |
 |------------------------|---------------------|-----------------|----------------|
-| 19 (RC)                | .NET 11 (`net11.0`) | 1.7.0-rc.1 ✔    | 19.0.0-rc4     |
-| 18                     | .NET 10 (`net10.0`) | 1.7.0-rc.1 ✔    | 18.3.3         |
-| 17 (LTS), 17.5.3+      | .NET 10 (`net10.0`) | 1.7.0-rc.1 ✔    | 17.5.3, 17.8.3 |
+| 19                     | .NET 11 (`net11.0`) | 1.7.0 ✔         | 19.0.0         |
+| 18                     | .NET 10 (`net10.0`) | 1.7.0 ✔         | 18.3.3         |
+| 17 (LTS), 17.5.3+      | .NET 10 (`net10.0`) | 1.7.0 ✔         | 17.5.3, 17.8.3 |
 | 17.0 – 17.5.2          | .NET 10             | 1.6.x           |                |
 | 16                     | .NET 9              | 1.6.x           |                |
 
 One package covers Umbraco 17, 18 and 19: the `net10.0` asset depends on `Umbraco.Cms [17.5.3, 19.0.0)`, the `net11.0`
-asset on `Umbraco.Cms [19.0.0-rc4, 20.0.0)`. The minimum Umbraco 17 version is 17.5.3, the first release without the
-Delivery API advisory [GHSA-wr57-hqmp-fgvh](https://github.com/advisories/GHSA-wr57-hqmp-fgvh). The `-rc` suffix is
-there because Umbraco 19 itself is still a release candidate; it goes away when Umbraco 19 is released.
+asset on `Umbraco.Cms [19.0.0, 20.0.0)`. The minimum Umbraco 17 version is 17.5.3, the first release without the
+Delivery API advisory [GHSA-wr57-hqmp-fgvh](https://github.com/advisories/GHSA-wr57-hqmp-fgvh).
 
 ---
 
@@ -184,7 +183,7 @@ Requirements: the .NET 11 SDK (see `global.json`; it also builds the `net10.0` t
 | Command | What it does |
 |---------|--------------|
 | `./build.ps1 build` | `npm ci` + build the backoffice extension (if any), `dotnet build -c Release` (net10.0 + net11.0) |
-| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.5.3 (floor), 17.8.3, 18.3.3 and net11.0 @ 19.0.0-rc4 |
+| `./build.ps1 test` | unit tests: net10.0 @ Umbraco 17.5.3 (floor), 17.8.3, 18.3.3 and net11.0 @ 19.0.0 |
 | `./build.ps1 pack` | pack to `artifacts/nupkg` and validate the nupkg (both TFMs, dependency ranges, assets, README, icon) |
 | `./build.ps1 run -Umbraco 17\|18\|19 [-Package]` | run a dev site (+ example frontend); `-Package`: against the packed nupkg |
 | `./build.ps1 e2e [-Umbraco 17,18,19] [-ProjectReference]` | start each site, run Playwright, stop it; default: all three against the packed nupkg |
@@ -210,7 +209,7 @@ $env:UMBRACO_URL = 'https://localhost:<https port>'; npx playwright test   # + $
 |------|---------|------|------------|------|
 | `sites/v17` | 17.8.3 | net10.0 | https://localhost:44117/umbraco | http://localhost:54117 |
 | `sites/v18` | 18.3.3 | net10.0 | https://localhost:44118/umbraco | http://localhost:54118 |
-| `sites/v19` | 19.0.0-rc4 | net11.0 | https://localhost:44119/umbraco | http://localhost:54119 |
+| `sites/v19` | 19.0.0 | net11.0 | https://localhost:44119/umbraco | http://localhost:54119 |
 
 Every site imports the shared uSync seed in `sites/uSync`: a *Home* page whose Block Grid has a Simple rule
 (`blockfilter/home.json`: only "RTE Block") and a *Page* with the same grid and no rule. uSync export on save is off,

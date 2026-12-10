@@ -4,13 +4,13 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows
 [Semantic Versioning](https://semver.org/).
 
-## [1.7.0-rc.1] - 2026-12-08
+## [1.7.0] - 2026-12-10
 
 ### Added
 
-- Umbraco 19 support (`net11.0`, built against Umbraco 19.0.0-rc4). One package now covers
+- Umbraco 19 support (`net11.0`, built against Umbraco 19.0.0). One package now covers
   Umbraco 17 and 18 (`net10.0`) and 19 (`net11.0`).
-- xUnit tests run against Umbraco 17.8.3, 18.3.3 and 19.0.0-rc4, including a binary
+- xUnit tests run against Umbraco 17.8.3, 18.3.3 and 19.0.0, including a binary
   compatibility check of every Umbraco API the package calls.
 - Playwright end-to-end tests that log in to real Umbraco 17, 18 and 19 sites running the
   packed NuGet package and check the filtered block catalogue and the settings tab.
@@ -50,6 +50,6 @@ All notable changes to this project are documented here. The format is based on
 - `AllowedBlockPlacementParentContentIds` and `AllowedDocumentTypeAliases` for the node
   ("at") dropdown of complex rules.
 
-[1.7.0-rc.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Blockfilter/1.7.0-rc.1
+[1.7.0]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Blockfilter/1.7.0
 [1.6.1]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Blockfilter/1.6.1
 [1.6.0]: https://www.nuget.org/packages/Kraftvaerk.Umbraco.Blockfilter/1.6.0
